@@ -1,0 +1,6 @@
+# Philibert Le Magicien - consignes pour les moteurs de recherche
+User-agent: *
+Allow: /
+Disallow: /_documentation/
+
+Sitemap: https://philibert-lemagicien.fr/sitemap.xml
