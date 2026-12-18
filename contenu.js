@@ -137,11 +137,12 @@ window.CONTENU = {
      video   : facultatif, une courte vidéo MP4 sans son (dossier videos/),
                plus légère que YouTube : elle remplace alors le teaser en fond. */
   accueil: {
-    image: 'images/accueil-montre.jpg',
+    image: 'images/accueil-video.jpg',          // 1re image de la vidéo (affichée le temps qu'elle charge)
     imageMobile: 'images/pickpocket-montre.jpg',
-    cadrage: '100% 30%',
-    cadrageMobile: '76% 50%',
-    video: '',
+    cadrage: 'center',
+    cadrageMobile: 'center',
+    video: 'videos/accueil.mp4',                // vidéo d'accueil sans son (18 déc. 2026)
+    // Pour revenir à la photo : video: '', image: 'images/accueil-montre.jpg', cadrage: '100% 30%', cadrageMobile: '76% 50%'
   },
 
   /* ---------- Photos (ou courtes vidéos) des prestations ----------
