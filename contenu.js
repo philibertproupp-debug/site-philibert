@@ -140,7 +140,7 @@ window.CONTENU = {
     image: 'images/accueil-video.jpg',          // 1re image de la vidéo (affichée le temps qu'elle charge)
     imageMobile: 'images/pickpocket-montre.jpg',
     cadrage: 'center',
-    cadrageMobile: 'center',
+    cadrageMobile: '76% 50%',                   // téléphone : la photo imageMobile remplace la vidéo
     video: 'videos/accueil.mp4',                // vidéo d'accueil sans son (18 déc. 2026)
     // Pour revenir à la photo : video: '', image: 'images/accueil-montre.jpg', cadrage: '100% 30%', cadrageMobile: '76% 50%'
   },

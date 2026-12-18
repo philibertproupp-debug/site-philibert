@@ -185,12 +185,14 @@
       if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
       if (CONSENT) CONSENT.onChange(() => { if (document.readyState === 'complete') start(); });
     }
+    /* Sur téléphone (écran vertical), la vidéo horizontale serait trop rognée : la photo mobile la remplace */
+    const heroVideo = a.video && !window.matchMedia('(max-width: 720px)').matches ? a.video : '';
     Promise.all([probe(a.image), probe(a.imageMobile)]).then(([desk, mob]) => {
       const d = desk || mob;
       const m = mob || desk;
-      if (!d && !a.video) return;
-      const html = a.video
-        ? '<video class="hero__photo" src="' + esc(a.video) + '"' + (d ? ' poster="' + esc(d) + '"' : '') + ' autoplay muted loop playsinline aria-hidden="true"></video>'
+      if (!d && !heroVideo) return;
+      const html = heroVideo
+        ? '<video class="hero__photo" src="' + esc(heroVideo) + '"' + (d ? ' poster="' + esc(d) + '"' : '') + ' autoplay muted loop playsinline aria-hidden="true"></video>'
         : '<picture class="hero__photo"><source media="(max-width: 720px)" srcset="' + esc(m) + '"><img src="' + esc(d) + '" alt="" decoding="async"></picture>';
       const yt = $('.hero__yt', heroMedia);
       if (yt) yt.insertAdjacentHTML('beforebegin', html); else heroMedia.insertAdjacentHTML('beforeend', html);
