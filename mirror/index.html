@@ -25,18 +25,25 @@
 <video id="video" playsinline muted autoplay aria-hidden="true"></video>
 
 <!-- BLOC-NOTES : ce que l'on voit à l'ouverture -->
-<main id="notes" class="ecran bn actif">
-  <div id="nl-corps"><button id="nl-titre">Notes</button><input id="nl-cherche" type="search" placeholder="Rechercher" aria-label="Rechercher" autocomplete="off"><div id="nl-liste"></div></div>
-  <div class="nl-bas"><span id="nl-compte"></span><button id="nl-neuve" class="ic" aria-label="Nouvelle note"><svg viewBox="0 0 24 24"><path d="M12 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V12M9.5 14.5l.6-2.9 8.3-8.3 2.3 2.3-8.3 8.3z"/></svg></button></div>
-</main>
-<section id="note" class="ecran bn" aria-label="Note">
-  <div class="ne-haut"><button id="ne-retour"><svg viewBox="0 0 24 24"><path d="M14.5 5l-7 7 7 7"/></svg>Notes</button><span style="flex:1"></span><button id="ne-plus" class="ic" aria-label="Options"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01" stroke-width="2.4"/></svg></button><button id="ne-ok">OK</button></div>
-  <div id="ne-page"><div id="ne-feuille"><div id="ne-date"></div><div id="ne-texte" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texte de la note" autocapitalize="sentences"></div><canvas id="ne-toile" aria-hidden="true"></canvas></div></div>
-  <div class="ne-bas"><button id="ne-coche" class="ic" aria-label="Liste à cocher"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="7" r="2.3"/><circle cx="5.5" cy="17" r="2.3"/><path d="M11.5 7h9M11.5 17h9"/></svg></button><button id="ne-stylo" class="ic" aria-label="Dessiner"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M8.5 17.5l1.4-6.2L12 6.5l2.1 4.8 1.4 6.2M9.9 11.3h4.2"/></svg></button><button id="ne-neuve" class="ic" aria-label="Nouvelle note"><svg viewBox="0 0 24 24"><path d="M12 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V12M9.5 14.5l.6-2.9 8.3-8.3 2.3 2.3-8.3 8.3z"/></svg></button></div>
-  <div id="ne-outils"><div class="nd-l"><button id="nd-annuler" class="ic" aria-label="Annuler"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4"/></svg></button><button class="ic" data-outil="stylo" aria-label="Stylo"><svg viewBox="0 0 24 24"><path d="M7 21v-7l5-11 5 11v7M7 14h10M12 3v4"/></svg></button><button class="ic" data-outil="feutre" aria-label="Feutre"><svg viewBox="0 0 24 24"><path d="M6 21v-8l3-3V5l6-2v7l3 3v8M6 14h12" stroke-width="1.7"/></svg></button><button class="ic" data-outil="surligneur" aria-label="Surligneur"><svg viewBox="0 0 24 24"><path d="M6 21v-7l2-3V5l8-2v8l2 3v7M6 14h12M8 7l8-2"/></svg></button><button class="ic" data-outil="gomme" aria-label="Gomme"><svg viewBox="0 0 24 24"><path d="M9 19.5l-5-5 9.5-10 6.5 6.5-8 8.5H9zM9.5 8.7l6.4 6.4M9 19.5h11"/></svg></button><button id="nd-retablir" class="ic" aria-label="Rétablir"><svg viewBox="0 0 24 24"><path d="M16 5l4 4-4 4M20 9H10a5 5 0 0 0 0 10h4"/></svg></button></div><div id="nd-couleurs"></div></div>
-  <p id="ne-avis" role="status"></p>
-  <div id="ne-menu" hidden><div><button id="ne-epingler"></button><button id="ne-partager">Partager le texte</button><button id="ne-supprimer">Supprimer la note</button></div><button id="ne-annule">Annuler</button></div>
+<section id="dossiers" class="ecran bn" aria-label="Dossiers">
+  <div class="corps"><h1>Dossiers</h1><h2>Sur cet appareil</h2><div id="nd-liste" class="nl-bloc"></div></div>
+  <div class="nl-bas"><button id="nd-neuf" class="ic" aria-label="Nouveau dossier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.500 19H5.500a2 2 0 0 1-2-2V7.500a2 2 0 0 1 2-2h4l2 2.200h7a2 2 0 0 1 2 2V11M18 14.500v6M15 17.500h6"/></svg></button><span></span><button id="nd-neuve" class="ic" aria-label="Nouvelle note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V12M9.5 14.5l.6-2.9 8.3-8.3 2.3 2.3-8.3 8.3z"/></svg></button></div>
 </section>
+<main id="notes" class="ecran bn actif">
+  <div class="bb"><button id="nl-dossiers" class="retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg>Dossiers</button><span id="nl-petit"></span><button id="nl-plus" class="ic" aria-label="Options de la liste"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M8 12h.01M12 12h.01M16 12h.01" stroke-width="2.4"/></svg></button></div>
+  <div id="nl-corps" class="corps"><button id="nl-titre">Notes</button><input id="nl-cherche" type="search" placeholder="Rechercher" aria-label="Rechercher" autocomplete="off"><div id="nl-liste"></div></div>
+  <div class="nl-bas"><i></i><span id="nl-compte"></span><button id="nl-neuve" class="ic" aria-label="Nouvelle note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V12M9.5 14.5l.6-2.9 8.3-8.3 2.3 2.3-8.3 8.3z"/></svg></button></div>
+</main>
+<section id="note" class="ecran bn aucune" aria-label="Note">
+  <div class="bb ne-haut"><button id="ne-retour" class="retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg><span id="ne-dos">Notes</span></button><span class="pousse"></span><button id="ne-annuler" class="ic" aria-label="Annuler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5.500L4.500 9.500l4 4M4.500 9.500h9.500a5 5 0 0 1 0 10H9"/></svg></button><button id="ne-retablir" class="ic" aria-label="Rétablir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 5.500l4 4-4 4M19.500 9.500H10a5 5 0 0 0 0 10h5"/></svg></button><button id="ne-partager" class="ic" aria-label="Partager"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.500V3.500M8 7l4-3.800L16 7M8 10H6.500a1.500 1.500 0 0 0-1.500 1.500V19a1.500 1.500 0 0 0 1.500 1.500h11A1.500 1.500 0 0 0 19 19v-7.500a1.500 1.500 0 0 0-1.500-1.500H16"/></svg></button><button id="ne-plus" class="ic" aria-label="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M8 12h.01M12 12h.01M16 12h.01" stroke-width="2.4"/></svg></button><button id="ne-ok">OK</button></div>
+  <div id="ne-page"><div id="ne-feuille"><div id="ne-date"></div><div id="ne-texte" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texte de la note" autocapitalize="sentences"></div><canvas id="ne-toile" aria-hidden="true"></canvas></div></div>
+  <button id="ne-recup">Récupérer cette note</button>
+  <div id="ne-format" hidden><div class="fl"><button data-style="titre">Titre</button><button data-style="entete">En-tête</button><button data-style="">Corps</button><button data-style="mono">Chasse fixe</button></div><div class="fg"><button data-cmd="bold" aria-label="Gras"><b>B</b></button><button data-cmd="italic" aria-label="Italique"><i>I</i></button><button data-cmd="underline" aria-label="Souligné"><u>U</u></button><button data-cmd="strikeThrough" aria-label="Barré"><s>S</s></button></div><div class="fg"><button data-style="puce" aria-label="Liste à puces"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 6.500H20M9.500 12H20M9.500 17.500H20M4.500 6.500h.01M4.500 12h.01M4.500 17.500h.01" stroke-width="2"/></svg></button><button data-style="tiret" aria-label="Liste à tirets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 6.500H20M9.500 12H20M9.500 17.500H20M3.500 6.500h2.500M3.500 12h2.500M3.500 17.500h2.500"/></svg></button><button data-style="num" aria-label="Liste numérotée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 6.500H20M9.500 12H20M9.500 17.500H20M3.800 5.500l1.200-.8v4M3.600 15.800c.3-1 2.200-1 2 .3-.1.900-2 1.600-2 2.600h2.200"/></svg></button></div></div>
+  <div class="ne-bas"><button id="ne-aa" class="ic" aria-label="Mise en forme"><span class="aa">Aa</span></button><button id="ne-coche" class="ic" aria-label="Liste à cocher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.500" cy="7" r="2.500"/><circle cx="5.500" cy="17" r="2.500"/><path d="M11.500 7h9M11.500 17h9"/></svg></button><label class="ic" aria-label="Ajouter une photo"><input id="ne-photo" type="file" accept="image/*"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 8h3l1.500-2.200h6L16.500 8h3A1.500 1.500 0 0 1 21 9.500v8a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 17.500v-8A1.500 1.500 0 0 1 4.500 8z"/><circle cx="12" cy="13.300" r="3.300"/></svg></label><button id="ne-stylo" class="ic" aria-label="Dessiner"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.200"/><path d="M8.700 17.300v-4.500L12 6l3.300 6.800v4.500M8.700 13h6.600M12 6v3"/></svg></button><button id="ne-neuve" class="ic" aria-label="Nouvelle note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V12M9.5 14.5l.6-2.9 8.3-8.3 2.3 2.3-8.3 8.3z"/></svg></button></div>
+  <div id="ne-outils"><div id="nd-taille" hidden></div><div id="nd-outils"><button data-outil="stylo" aria-label="Stylo"><svg viewBox="0 0 44 92" aria-hidden="true"><path class="co" d="M11 92V44L18 24H26L33 44V92Z"/><path class="pt" d="M18 24L22 6L26 24Z"/><path class="bg" d="M11 58H33V64H11Z"/></svg></button><button data-outil="feutre" aria-label="Feutre"><svg viewBox="0 0 44 92" aria-hidden="true"><path class="co" d="M9 92V40Q9 34 14 32V24H30V32Q35 34 35 40V92Z"/><path class="pt" d="M16 24V13Q16 7 22 7Q28 7 28 13V24Z"/><path class="bg" d="M9 56H35V64H9Z"/></svg></button><button data-outil="surligneur" aria-label="Surligneur"><svg viewBox="0 0 44 92" aria-hidden="true"><path class="co" d="M8 92V42L14 32V24H30V32L36 42V92Z"/><path class="pt" d="M14 24V14L30 7V24Z"/><path class="bg" d="M8 56H36V66H8Z"/></svg></button><button data-outil="crayon" aria-label="Crayon"><svg viewBox="0 0 44 92" aria-hidden="true"><path class="co" d="M11 92V36L22 6L33 36V92Z"/><path class="bo" d="M11 36L22 6L33 36Q29 40 26 36Q22 41 18 36Q15 40 11 36Z"/><path class="pt" d="M19 14.500L22 6L25 14.500Z"/><path class="bg" d="M18.500 40V92M25.500 40V92"/></svg></button><button data-outil="gomme" aria-label="Gomme"><svg viewBox="0 0 44 92" aria-hidden="true"><path class="go" d="M10 40V20Q10 9 22 9Q34 9 34 20V40Z"/><path class="co" d="M8 92V38H36V92Z"/><path class="bg" d="M8 44H36M8 50H36"/></svg></button></div><div id="nd-couleurs"><label id="nd-roue" aria-label="Autre couleur"><input type="color" value="#8a3ffc"></label></div></div>
+  <p id="ne-avis" role="status"></p><p class="rien">Aucune note sélectionnée</p>
+</section>
+<div id="bn-voile" class="bn" hidden></div>
 
 <!-- PANNEAU SECRET : un appui long sur le titre « Notes » -->
 <section id="accueil" class="ecran">
@@ -49,7 +56,6 @@
     <h1>Card Mirror Pro</h1>
     <p id="etat" role="status">Préparation du moteur…</p>
     <button id="vers-notes" class="principal">Revenir aux notes</button>
-    <button id="commencer" class="discret" disabled>Mode écran noir</button>
     <nav>
       <button data-vers="reglage">Aperçu caméra</button>
       <button data-vers="options">Réglages</button>
@@ -69,17 +75,6 @@
     <div class="ligne"><button id="retourner" class="discret">Caméra avant</button><label class="choix"><span class="hors">Objectif</span><select id="objectif"></select></label></div></div>
 </section>
 
-<!-- SCÈNE : écran noir -->
-<section id="scene" class="ecran" aria-label="Scène"><div id="murmure" aria-hidden="true"></div><div id="consigne"><p>Maintiens un doigt pour terminer</p></div><div id="face" hidden></div></section>
-
-<!-- RÉSULTAT -->
-<section id="bilan" class="ecran page" aria-label="Cartes lues">
-  <header><button class="rond" data-retour aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></header>
-  <h2 id="bilan-titre">Cartes lues</h2>
-  <ol id="liste"></ol>
-  <footer><button id="reprendre" class="principal">Recommencer</button><button id="copier" class="discret">Copier la liste</button></footer>
-</section>
-
 <!-- RÉGLAGES -->
 <section id="options" class="ecran page" aria-label="Réglages">
   <header><button class="rond" data-retour aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></header>
@@ -91,9 +86,6 @@
     <label><input type="radio" name="nombre" value="1"><span>1</span></label><label><input type="radio" name="nombre" value="2"><span>2</span></label><label><input type="radio" name="nombre" value="3"><span>3</span></label><label><input type="radio" name="nombre" value="4"><span>4</span></label></fieldset>
   <label class="rang"><span>Dire la carte à l’oreille<small>Mets tes écouteurs : sans eux, le son sort du haut-parleur.</small></span><input type="checkbox" role="switch" data-cle="voix"></label>
   <button id="essai-voix" class="discret large">Écouter un exemple</button>
-  <h3>Mode écran noir</h3>
-  <label class="rang"><span>Écrire la carte en sombre<small>Un murmure gris en bas de l’écran noir.</small></span><input type="checkbox" role="switch" data-cle="murmure"></label>
-  <label class="rang" id="rang-eclat"><span>Visibilité du murmure</span><input type="range" min="8" max="70" data-cle="eclat"></label>
   <h3>Lecture</h3>
   <fieldset class="segments"><legend>Exigence avant de valider</legend>
     <label><input type="radio" name="sensibilite" value="prudent"><span>Prudente</span></label><label><input type="radio" name="sensibilite" value="equilibre"><span>Équilibrée</span></label><label><input type="radio" name="sensibilite" value="rapide"><span>Rapide</span></label></fieldset>
@@ -103,7 +95,6 @@
     <label><input type="radio" name="finesse" value="haute"><span>Haute</span></label><label><input type="radio" name="finesse" value="eco"><span>Économe</span></label></fieldset>
   <fieldset class="segments"><legend>Lettres affichées</legend>
     <label><input type="radio" name="lettres" value="fr"><span>V D R</span></label><label><input type="radio" name="lettres" value="en"><span>J Q K</span></label></fieldset>
-  <label class="rang"><span>Plusieurs cartes à la fois<small>Pour un éventail ou une donne étalée. Une carte à la fois reste plus sûr.</small></span><input type="checkbox" role="switch" data-cle="plusieurs"></label>
 </section>
 
 <!-- TESTS -->
@@ -140,10 +131,8 @@
   <p>Le coin de la carte : la valeur et la petite enseigne juste dessous. Un seul coin visible suffit, dans n’importe quel sens. Si tes doigts cachent tous les coins, rien ne sera lu.</p>
   <h3>Placer le téléphone</h3>
   <p>Avec la caméra arrière, pose-le écran contre la table et fais passer la carte au-dessus. Commence vers 15 à 25 cm. Plus près, l’image devient floue : choisis alors l’objectif ultra grand-angle dans l’aperçu.</p>
-  <h3>Mode écran noir</h3>
-  <p>En mode écran noir, une carte validée ne se répète pas tant qu’elle n’est pas sortie du champ. Touche deux fois l’écran pour montrer la dernière carte en grand. Maintiens un doigt une seconde pour arrêter et voir la liste.</p>
   <h3>Quand elle hésite</h3>
-  <p>Une carte n’est annoncée qu’après plusieurs images concordantes. Une lecture douteuse apparaît « incertaine » dans la liste, avec l’autre possibilité, et n’est jamais dite à l’oreille.</p>
+  <p>Une carte n’est écrite qu’après plusieurs images concordantes. En cas de doute, rien ne s’écrit : repasse simplement la carte.</p>
   <h3>Avant une prestation</h3>
   <p>Fais un test de 13 cartes avec ton jeu, dans la lumière du lieu. Garde la page ouverte et le téléphone déverrouillé : iOS coupe la caméra dès que l’écran se verrouille. Le voyant vert de la caméra reste visible, aucune application web ne peut le masquer.</p>
   <h3>Installer</h3>

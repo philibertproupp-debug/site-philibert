@@ -4,7 +4,7 @@ import { Moteur } from './moteur.js';
 import { Boucle } from './boucle.js';
 import { Decision, SEUILS } from './decision.js';
 import { reglages, surChangement } from './reglages.js';
-import { carteHTML, nom, abrege, enseigne, valeur, picto } from './cartes.js';
+import { carteHTML, nom, abrege } from './cartes.js';
 import * as Voix from './voix.js';
 import * as Labo from './labo.js';
 import * as Notes from './notes.js';
@@ -13,12 +13,18 @@ import { ecrireCarte } from './ecriture.js';
 const $ = (id) => document.getElementById(id);
 const fr = () => reglages.lettres === 'fr';
 const camera = new Camera($('video')), moteur = new Moteur(), boucle = new Boucle($('video'), moteur), decision = new Decision();
-let ecran = 'notes', bilan = [], derniere = null, essai = null;
+let ecran = 'notes', essai = null;
 const cote = () => (reglages.finesse === 'haute' ? 1280 : 960);
 const large = () => (reglages.finesse === 'haute' ? 1280 : 960);
 
 /* ---------- navigation ---------- */
-function montrer(id) { ecran = id; document.documentElement.classList.toggle('panneau', id !== 'notes' && id !== 'note'); document.querySelectorAll('.ecran').forEach((e) => { e.classList.toggle('actif', e.id === id); e.inert = e.id !== id; }); }
+const BLOC = ['dossiers', 'notes', 'note'], grand = matchMedia('(min-width: 820px)');
+/* En grand écran, la liste (ou les dossiers) et la note sont visibles ensemble. */
+function montrer(id) {
+  if (grand.matches && id === 'note' && (ecran === 'dossiers' || ecran === 'notes')) id = ecran; if (grand.matches && id === 'note') id = 'notes';
+  ecran = id; const bloc = BLOC.includes(id); document.documentElement.classList.toggle('panneau', !bloc);
+  document.querySelectorAll('.ecran').forEach((e) => { const v = e.id === id || (bloc && grand.matches && e.id === 'note'); e.classList.toggle('actif', v); e.inert = !v; });
+}
 function alerter(titre, texte) { $('alerte-titre').textContent = titre; $('alerte-texte').textContent = texte; $('alerte').hidden = false; $('alerte-ok').focus(); }
 $('alerte-ok').onclick = () => { $('alerte').hidden = true; };
 function accueil() { arreter(); montrer('accueil'); }
@@ -37,7 +43,7 @@ async function lancer(surResultat) {
     return true;
   } catch (e) { accueil(); alerter(e.message, e.aide || 'Réessaie dans un instant.'); return false; }
 }
-camera.surCoupure = () => { if (tour) { desarmer(); return Notes.avertir('Interrompu'); } if (ecran === 'scene') return finScene(true); accueil(); alerter('Caméra interrompue', 'iOS a repris la caméra. Relance quand tu veux.'); };
+camera.surCoupure = () => { if (tour) { desarmer(); return Notes.avertir('Interrompu'); } accueil(); alerter('Caméra interrompue', 'iOS a repris la caméra. Relance quand tu veux.'); };
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || !camera.active) return;
   camera.veille(true); $('video').play().catch(() => {});
@@ -46,7 +52,7 @@ document.addEventListener('visibilitychange', () => {
 /* ---------- aperçu ---------- */
 let figee = null;
 async function ouvrirApercu() {
-  montrer('reglage'); decision.options.plusieurs = reglages.plusieurs; figee = null;
+  montrer('reglage'); decision.options.plusieurs = false; figee = null;
   $('lu').innerHTML = '<span class="attente">Montre une carte</span>'; $('conseil').textContent = ''; $('mesure').textContent = ''; $('jauge').style.transform = '';
   $('retourner').textContent = reglages.face === 'user' ? 'Caméra arrière' : 'Caméra avant';
   if (!await lancer(apercu)) return;
@@ -90,44 +96,6 @@ $('retourner').onclick = () => { reglages.face = reglages.face === 'user' ? 'env
 $('objectif').onchange = (e) => { reglages.objectif = e.target.value; ouvrirApercu(); };
 $('torche').onclick = async () => { const b = $('torche'), v = b.getAttribute('aria-pressed') !== 'true'; if (await camera.torche(v)) b.setAttribute('aria-pressed', v); };
 
-/* ---------- scène ---------- */
-let minuterie = 0, consigne = 0;
-async function commencer() {
-  if (reglages.voix) Voix.amorcer();           // doit rester dans le geste
-  bilan = []; derniere = null; decision.options.plusieurs = reglages.plusieurs;
-  $('murmure').textContent = ''; $('face').hidden = true; montrer('scene');
-  $('consigne').classList.add('vu'); clearTimeout(consigne); consigne = setTimeout(() => $('consigne').classList.remove('vu'), 2600);
-  const t0 = performance.now();
-  await lancer((r) => {
-    for (const e of decision.image(r.det, performance.now())) {
-      bilan.push({ ...e, t: performance.now() - t0 });
-      if (e.type !== 'validee') continue;
-      derniere = e.carte;
-      if (reglages.voix) Voix.direCarte(e.carte);
-      if (reglages.murmure) { $('murmure').style.opacity = reglages.eclat / 100; $('murmure').textContent = abrege(e.carte, fr()); }
-    }
-  });
-}
-function finScene(coupee = false) {
-  // ce qui restait en suspens au moment d'arrêter est signalé, jamais affirmé
-  bilan.push(...decision.solde()); arreter(); clearTimeout(minuterie); clearTimeout(consigne); $('consigne').classList.remove('vu'); afficherBilan(); montrer('bilan');
-  if (coupee) alerter('Caméra interrompue', 'iOS a repris la caméra. Les cartes déjà lues sont conservées.');
-}
-const scene = $('scene'); let tape = 0;
-scene.addEventListener('pointerdown', (e) => { if (!e.isPrimary) return; clearTimeout(minuterie); minuterie = setTimeout(() => { minuterie = 0; finScene(); }, 1000); });
-scene.addEventListener('pointerup', (e) => {
-  if (!e.isPrimary || !minuterie) return; clearTimeout(minuterie); minuterie = 0;
-  if (!$('face').hidden) { $('face').hidden = true; tape = 0; return; }
-  if (e.timeStamp - tape < 380) { tape = 0; if (derniere != null) montrerFace(derniere); } else tape = e.timeStamp;
-});
-scene.addEventListener('pointercancel', () => { clearTimeout(minuterie); minuterie = 0; });
-scene.addEventListener('contextmenu', (e) => e.preventDefault());
-function montrerFace(c) {
-  const p = picto(Math.floor(c / 13)), i = `<span>${valeur(c, fr())}${p}</span>`;
-  $('face').innerHTML = `<div class="grande ${enseigne(c).rouge ? 'rouge' : ''}" role="img" aria-label="${nom(c)}">${i}${i}${p}</div>`; $('face').hidden = false;
-}
-$('commencer').onclick = commencer; $('reprendre').onclick = commencer;
-
 /* ---------- le tour des notes ----------
  * Armé par un appui long sur le stylo. Chaque carte validée devient des traits
  * dans la note ; la caméra s'éteint dès que le compte y est. */
@@ -147,41 +115,21 @@ async function armer() {
         ce.lues.push(e.carte); if (ce.lues.length >= total) desarmer(); if (reglages.voix) Voix.direCarte(e.carte);
       }
     } });
-  } catch (e) { if (tour === ce) { desarmer(); Notes.avertir(e.message); } }
+  } catch (e) { if (tour === ce) { desarmer(); Notes.avertir(e.aide ? `${e.message}. ${e.aide}` : e.message); } }
 }
 function desarmer() { if (!tour) return; tour = null; boucle.arreter(); camera.fermer(); Notes.rafraichirDate(); }
-Notes.demarrer({ montrer, armer, arreter: desarmer, arme: () => !!tour, voit: () => !!tour?.voit, panneau: () => montrer('accueil'),
+Notes.demarrer({ montrer, large: () => grand.matches, armer, arreter: desarmer, arme: () => !!tour, voit: () => !!tour?.voit, panneau: () => montrer('accueil'),
   /** Un doigt se pose. Vrai : le geste ne doit rien tracer. */
   toucher: () => { if (!tour) return false; if (tour.lues.length) desarmer(); return true; } });
-$('vers-notes').onclick = () => { Notes.lister(); montrer('notes'); };
-
-/* ---------- bilan ---------- */
-function afficherBilan() {
-  const n = bilan.filter((e) => e.type === 'validee').length;
-  $('bilan-titre').textContent = n === 0 ? 'Aucune carte lue' : n === 1 ? 'Une carte lue' : `${n} cartes lues`;
-  $('copier').hidden = !bilan.length;
-  $('liste').innerHTML = bilan.length ? '' : '<li class="vide">Vérifie qu’un coin de la carte est visible, net et éclairé. L’aperçu caméra montre ce que voit l’application.</li>';
-  for (const e of bilan) {
-    const li = document.createElement('li'), b = document.createElement('button'), sur = e.type === 'validee';
-    b.className = sur ? '' : 'doute';
-    b.innerHTML = carteHTML(e.carte, fr()) + `<span>${sur ? nom(e.carte) : `Incertaine${e.rival >= 0 ? `, ou ${nom(e.rival)}` : ''}`}</span><span class="n">${sur ? `${Math.floor(e.confiance * 100)} %` : 'à vérifier'}</span>`;
-    b.onclick = () => { montrer('scene'); montrerFace(e.carte); const f = () => { montrer('bilan'); $('face').hidden = true; }; $('face').addEventListener('pointerup', (x) => { x.stopPropagation(); clearTimeout(minuterie); minuterie = 0; f(); }, { once: true }); };
-    li.append(b); $('liste').append(li);
-  }
-}
-$('copier').onclick = async (ev) => {
-  const t = bilan.map((e) => (e.type === 'validee' ? nom(e.carte) : `${nom(e.carte)} (incertaine)`)).join('\n');
-  try { await navigator.clipboard.writeText(t); ev.target.textContent = 'Liste copiée'; } catch { ev.target.textContent = 'Copie refusée par iOS'; }
-  setTimeout(() => { ev.target.textContent = 'Copier la liste'; }, 1800);
-};
+$('vers-notes').onclick = () => { Notes.lister(); montrer('notes'); Notes.garnir(); };
+grand.addEventListener('change', () => { if (BLOC.includes(ecran)) { montrer('notes'); Notes.garnir(); } });
 
 /* ---------- réglages ---------- */
 document.querySelectorAll('[data-cle]').forEach((i) => {
   const c = i.dataset.cle; if (i.type === 'checkbox') { i.checked = reglages[c]; i.onchange = () => { reglages[c] = i.checked; }; } else { i.value = reglages[c]; i.oninput = () => { reglages[c] = +i.value; }; }
 });
 document.querySelectorAll('.segments input').forEach((i) => { i.checked = reglages[i.name] === i.value; i.onchange = () => { reglages[i.name] = i.value; if (i.name === 'face') reglages.objectif = ''; }; });
-surChangement((k, v) => { document.querySelectorAll(`.segments input[name="${k}"]`).forEach((i) => { i.checked = i.value === v; }); $('rang-eclat').hidden = !reglages.murmure; });
-$('rang-eclat').hidden = !reglages.murmure;
+surChangement((k, v) => { document.querySelectorAll(`.segments input[name="${k}"]`).forEach((i) => { i.checked = i.value === v; }); });
 $('essai-voix').hidden = !Voix.voixPossible; $('essai-voix').onclick = () => Voix.direCarte(19);
 
 /* ---------- tests ---------- */
@@ -245,7 +193,7 @@ $('photo').onchange = async (ev) => {
 };
 
 /* ---------- démarrage ---------- */
-montrer('notes');
-moteur.charger().then(() => { $('commencer').disabled = false; $('etat').textContent = 'Un seul coin visible suffit.'; })
-  .catch((e) => { $('etat').textContent = 'Le moteur n’a pas démarré.'; alerter('Moteur indisponible', `${e.message}. Il faut Safari sur iOS 16.4 ou plus récent, et une première ouverture avec connexion.`); });
-if (!globalThis.CARD_MIRROR_UNIQUE && window.isSecureContext) navigator.serviceWorker?.register('sw.js').catch(() => {});
+montrer('notes'); Notes.garnir();
+moteur.charger().then(() => { $('etat').textContent = 'Un seul coin visible suffit.'; })
+  .catch((e) => { $('etat').textContent = 'Le moteur n’a pas démarré.'; Notes.avertir('Hors service'); console.warn('Moteur indisponible', `${e.message}. Il faut Safari sur iOS 16.4 ou plus récent, et une première ouverture avec connexion.`); });
+if (!globalThis.CARD_MIRROR_UNIQUE && window.isSecureContext) navigator.serviceWorker?.register('sw.js').then((r) => { document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); }); }).catch(() => {});
