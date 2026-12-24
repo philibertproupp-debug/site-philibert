@@ -7,16 +7,18 @@ import { reglages, surChangement } from './reglages.js';
 import { carteHTML, nom, abrege, enseigne, valeur, picto } from './cartes.js';
 import * as Voix from './voix.js';
 import * as Labo from './labo.js';
+import * as Notes from './notes.js';
+import { ecrireCarte } from './ecriture.js';
 
 const $ = (id) => document.getElementById(id);
 const fr = () => reglages.lettres === 'fr';
 const camera = new Camera($('video')), moteur = new Moteur(), boucle = new Boucle($('video'), moteur), decision = new Decision();
-let ecran = 'accueil', bilan = [], derniere = null, essai = null;
+let ecran = 'notes', bilan = [], derniere = null, essai = null;
 const cote = () => (reglages.finesse === 'haute' ? 1280 : 960);
 const large = () => (reglages.finesse === 'haute' ? 1280 : 960);
 
 /* ---------- navigation ---------- */
-function montrer(id) { ecran = id; document.querySelectorAll('.ecran').forEach((e) => { e.classList.toggle('actif', e.id === id); e.inert = e.id !== id; }); }
+function montrer(id) { ecran = id; document.documentElement.classList.toggle('panneau', id !== 'notes' && id !== 'note'); document.querySelectorAll('.ecran').forEach((e) => { e.classList.toggle('actif', e.id === id); e.inert = e.id !== id; }); }
 function alerter(titre, texte) { $('alerte-titre').textContent = titre; $('alerte-texte').textContent = texte; $('alerte').hidden = false; $('alerte-ok').focus(); }
 $('alerte-ok').onclick = () => { $('alerte').hidden = true; };
 function accueil() { arreter(); montrer('accueil'); }
@@ -35,7 +37,7 @@ async function lancer(surResultat) {
     return true;
   } catch (e) { accueil(); alerter(e.message, e.aide || 'Réessaie dans un instant.'); return false; }
 }
-camera.surCoupure = () => { if (ecran === 'scene') return finScene(true); accueil(); alerter('Caméra interrompue', 'iOS a repris la caméra. Relance quand tu veux.'); };
+camera.surCoupure = () => { if (tour) { desarmer(); return Notes.avertir('Interrompu'); } if (ecran === 'scene') return finScene(true); accueil(); alerter('Caméra interrompue', 'iOS a repris la caméra. Relance quand tu veux.'); };
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || !camera.active) return;
   camera.veille(true); $('video').play().catch(() => {});
@@ -125,6 +127,33 @@ function montrerFace(c) {
   $('face').innerHTML = `<div class="grande ${enseigne(c).rouge ? 'rouge' : ''}" role="img" aria-label="${nom(c)}">${i}${i}${p}</div>`; $('face').hidden = false;
 }
 $('commencer').onclick = commencer; $('reprendre').onclick = commencer;
+
+/* ---------- le tour des notes ----------
+ * Armé par un appui long sur le stylo. Chaque carte validée devient des traits
+ * dans la note ; la caméra s'éteint dès que le compte y est. */
+let tour = null;
+async function armer() {
+  desarmer(); const ce = tour = { lues: [], voit: false, haut: Notes.basDuTexte() };
+  if (reglages.voix) Voix.amorcer();
+  decision.options.plusieurs = false; decision.options.sensibilite = reglages.sensibilite; decision.vider();
+  try {
+    await moteur.charger();
+    if (tour !== ce || !await camera.ouvrir({ face: reglages.face, objectif: reglages.objectif, large: large() }) || tour !== ce) { if (tour === ce) desarmer(); return; }
+    boucle.demarrer({ cote, calme: 55, surErreur: () => { desarmer(); Notes.avertir('Interrompu'); }, surResultat: (r) => {
+      if (tour !== ce) return; if (!ce.voit) { ce.voit = true; Notes.rafraichirDate(); }
+      for (const e of decision.image(r.det, performance.now())) {
+        if (e.type !== 'validee' || ce.lues.includes(e.carte) || tour !== ce) continue;
+        const total = +reglages.nombre; Notes.ajouterTraits(ecrireCarte(e.carte, { style: reglages.ecriture, francais: fr(), rang: ce.lues.length, total, couleur: Notes.couleurActive(), haut: ce.haut }));
+        ce.lues.push(e.carte); if (ce.lues.length >= total) desarmer(); if (reglages.voix) Voix.direCarte(e.carte);
+      }
+    } });
+  } catch (e) { if (tour === ce) { desarmer(); Notes.avertir(e.message); } }
+}
+function desarmer() { if (!tour) return; tour = null; boucle.arreter(); camera.fermer(); Notes.rafraichirDate(); }
+Notes.demarrer({ montrer, armer, arreter: desarmer, arme: () => !!tour, voit: () => !!tour?.voit, panneau: () => montrer('accueil'),
+  /** Un doigt se pose. Vrai : le geste ne doit rien tracer. */
+  toucher: () => { if (!tour) return false; if (tour.lues.length) desarmer(); return true; } });
+$('vers-notes').onclick = () => { Notes.lister(); montrer('notes'); };
 
 /* ---------- bilan ---------- */
 function afficherBilan() {
@@ -216,7 +245,7 @@ $('photo').onchange = async (ev) => {
 };
 
 /* ---------- démarrage ---------- */
-montrer('accueil');
+montrer('notes');
 moteur.charger().then(() => { $('commencer').disabled = false; $('etat').textContent = 'Un seul coin visible suffit.'; })
   .catch((e) => { $('etat').textContent = 'Le moteur n’a pas démarré.'; alerter('Moteur indisponible', `${e.message}. Il faut Safari sur iOS 16.4 ou plus récent, et une première ouverture avec connexion.`); });
 if (!globalThis.CARD_MIRROR_UNIQUE && window.isSecureContext) navigator.serviceWorker?.register('sw.js').catch(() => {});

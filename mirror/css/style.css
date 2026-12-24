@@ -113,6 +113,7 @@ input[type=range]{accent-color:var(--or);width:46%;height:44px}
 #liste .doute{opacity:.72}
 #liste .vide{color:var(--gris);padding:12px 0;border:0}
 #bilan{padding-bottom:0}
+.bas .discret{display:block;min-height:44px}
 #bilan footer{position:sticky;bottom:0;padding:28px 0 calc(var(--bs) + 14px);background:linear-gradient(transparent,var(--nuit) 28px);text-align:center}
 
 /* tests */
