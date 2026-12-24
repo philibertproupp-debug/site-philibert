@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<base href="/mirror/">
+<meta name="robots" content="noindex,nofollow">
+<title>Card Mirror Pro</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Lecture de cartes à jouer par la caméra, sur l’appareil.">
+<meta name="theme-color" content="#0c0c0d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mirror Pro">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="preload" href="fonts/bodoni.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<video id="video" playsinline muted autoplay aria-hidden="true"></video>
+
+<!-- ACCUEIL -->
+<main id="accueil" class="ecran actif">
+  <div class="carte" aria-hidden="true">
+    <span class="coin"><b>A</b><svg viewBox="0 0 100 100"><path d="M50 4C44 22 8 38 8 62c0 14 10 22 21 22 7 0 13-3 17-9-1 9-4 15-11 21h30c-7-6-10-12-11-21 4 6 10 9 17 9 11 0 21-8 21-22C92 38 56 22 50 4Z"/></svg></span>
+    <i class="viseur"></i>
+    <svg class="centre" viewBox="0 0 100 100"><path d="M50 4C44 22 8 38 8 62c0 14 10 22 21 22 7 0 13-3 17-9-1 9-4 15-11 21h30c-7-6-10-12-11-21 4 6 10 9 17 9 11 0 21-8 21-22C92 38 56 22 50 4Z"/></svg>
+  </div>
+  <div class="bas">
+    <h1>Card Mirror Pro</h1>
+    <p id="etat" role="status">Préparation du moteur…</p>
+    <button id="commencer" class="principal" disabled>Commencer</button>
+    <nav>
+      <button data-vers="reglage">Aperçu caméra</button>
+      <button data-vers="options">Réglages</button>
+      <button data-vers="labo">Tests</button>
+      <button data-vers="guide">Guide</button>
+    </nav>
+  </div>
+</main>
+
+<!-- APERÇU CAMÉRA -->
+<section id="reglage" class="ecran" aria-label="Aperçu caméra">
+  <canvas id="calque" aria-hidden="true"></canvas>
+  <header><button class="rond" data-retour aria-label="Fermer l’aperçu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <span id="mesure"></span>
+    <button class="rond" id="torche" aria-label="Lampe" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M13 3L6 13h5l-1 8 7-10h-5z"/></svg></button></header>
+  <div class="lecture"><div id="lu" aria-live="polite"></div><div class="jauge"><i id="jauge"></i></div><p id="conseil"></p>
+    <div class="ligne"><button id="retourner" class="discret">Caméra avant</button><label class="choix"><span class="hors">Objectif</span><select id="objectif"></select></label></div></div>
+</section>
+
+<!-- SCÈNE : écran noir -->
+<section id="scene" class="ecran" aria-label="Scène"><div id="murmure" aria-hidden="true"></div><div id="consigne"><p>Maintiens un doigt pour terminer</p></div><div id="face" hidden></div></section>
+
+<!-- RÉSULTAT -->
+<section id="bilan" class="ecran page" aria-label="Cartes lues">
+  <header><button class="rond" data-retour aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></header>
+  <h2 id="bilan-titre">Cartes lues</h2>
+  <ol id="liste"></ol>
+  <footer><button id="reprendre" class="principal">Recommencer</button><button id="copier" class="discret">Copier la liste</button></footer>
+</section>
+
+<!-- RÉGLAGES -->
+<section id="options" class="ecran page" aria-label="Réglages">
+  <header><button class="rond" data-retour aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></header>
+  <h2>Réglages</h2>
+  <h3>Pendant la scène</h3>
+  <label class="rang"><span>Dire la carte à l’oreille<small>Mets tes écouteurs : sans eux, le son sort du haut-parleur.</small></span><input type="checkbox" role="switch" data-cle="voix"></label>
+  <label class="rang"><span>Écrire la carte en sombre<small>Un murmure gris en bas de l’écran noir.</small></span><input type="checkbox" role="switch" data-cle="murmure"></label>
+  <label class="rang" id="rang-eclat"><span>Visibilité du murmure</span><input type="range" min="8" max="70" data-cle="eclat"></label>
+  <button id="essai-voix" class="discret large">Écouter un exemple</button>
+  <h3>Lecture</h3>
+  <fieldset class="segments"><legend>Exigence avant de valider</legend>
+    <label><input type="radio" name="sensibilite" value="prudent"><span>Prudente</span></label><label><input type="radio" name="sensibilite" value="equilibre"><span>Équilibrée</span></label><label><input type="radio" name="sensibilite" value="rapide"><span>Rapide</span></label></fieldset>
+  <fieldset class="segments"><legend>Caméra</legend>
+    <label><input type="radio" name="face" value="environment"><span>Arrière</span></label><label><input type="radio" name="face" value="user"><span>Avant</span></label></fieldset>
+  <fieldset class="segments"><legend>Finesse d’analyse</legend>
+    <label><input type="radio" name="finesse" value="haute"><span>Haute</span></label><label><input type="radio" name="finesse" value="eco"><span>Économe</span></label></fieldset>
+  <fieldset class="segments"><legend>Lettres affichées</legend>
+    <label><input type="radio" name="lettres" value="fr"><span>V D R</span></label><label><input type="radio" name="lettres" value="en"><span>J Q K</span></label></fieldset>
+  <label class="rang"><span>Plusieurs cartes à la fois<small>Pour un éventail ou une donne étalée. Une carte à la fois reste plus sûr.</small></span><input type="checkbox" role="switch" data-cle="plusieurs"></label>
+</section>
+
+<!-- TESTS -->
+<section id="labo" class="ecran page" aria-label="Tests">
+  <header><button class="rond" data-retour aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></header>
+  <h2>Tests</h2>
+  <p class="intro">L’application demande une carte, tu la présentes, elle chronomètre. Les chiffres ci-dessous viennent de ton téléphone et de ton jeu.</p>
+  <label class="champ">Condition<select id="condition"></select></label>
+  <label class="champ">Cartes<select id="lot"><option value="13">13 cartes au hasard</option><option value="52">Les 52 cartes</option></select></label>
+  <button id="lancer-test" class="principal">Lancer le test</button>
+  <div id="mesures"></div>
+  <div class="ligne"><button id="exporter" class="discret">Exporter en CSV</button><button id="effacer" class="discret">Effacer</button></div>
+  <h3>Analyser une photo</h3>
+  <label class="bouton-fichier"><input type="file" id="photo" accept="image/*"><span>Choisir une photo</span></label>
+  <canvas id="photo-toile" hidden></canvas><p id="photo-texte" role="status"></p>
+</section>
+
+<!-- TEST EN COURS -->
+<section id="essai" class="ecran" aria-label="Test en cours">
+  <header><button class="rond" id="stop-test" aria-label="Arrêter le test"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span id="avancee"></span><span class="rond vide"></span></header>
+  <div class="demande"><p id="essai-condition"></p><div id="attendue"></div><p id="attendue-nom"></p><p id="verdict" aria-live="polite"></p></div>
+  <button id="passer" class="discret">Non reconnue, passer</button>
+</section>
+
+<!-- GUIDE -->
+<section id="guide" class="ecran page" aria-label="Guide">
+  <header><button class="rond" data-retour aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></header>
+  <h2>Guide</h2>
+  <h3>Ce que lit l’application</h3>
+  <p>Le coin de la carte : la valeur et la petite enseigne juste dessous. Un seul coin visible suffit, dans n’importe quel sens. Si tes doigts cachent tous les coins, rien ne sera lu.</p>
+  <h3>Placer le téléphone</h3>
+  <p>Avec la caméra arrière, pose-le écran contre la table et fais passer la carte au-dessus. Commence vers 15 à 25 cm. Plus près, l’image devient floue : choisis alors l’objectif ultra grand-angle dans l’aperçu.</p>
+  <h3>En scène</h3>
+  <p>Touche Commencer : l’écran devient noir. Une carte validée ne se répète pas tant qu’elle n’est pas sortie du champ. Touche deux fois l’écran pour montrer la dernière carte en grand. Maintiens un doigt une seconde pour arrêter et voir la liste.</p>
+  <h3>Quand elle hésite</h3>
+  <p>Une carte n’est annoncée qu’après plusieurs images concordantes. Une lecture douteuse apparaît « incertaine » dans la liste, avec l’autre possibilité, et n’est jamais dite à l’oreille.</p>
+  <h3>Avant une prestation</h3>
+  <p>Fais un test de 13 cartes avec ton jeu, dans la lumière du lieu. Garde la page ouverte et le téléphone déverrouillé : iOS coupe la caméra dès que l’écran se verrouille. Le voyant vert de la caméra reste visible, aucune application web ne peut le masquer.</p>
+  <h3>Installer</h3>
+  <p>Dans Safari : bouton Partager, puis « Sur l’écran d’accueil ». Après une première ouverture, l’application fonctionne sans connexion.</p>
+  <h3>Vie privée</h3>
+  <p>Les images sont analysées sur le téléphone, puis oubliées. Rien n’est envoyé ni enregistré.</p>
+</section>
+
+<div id="alerte" class="voile" hidden role="alertdialog" aria-modal="true" aria-labelledby="alerte-titre"><div><h2 id="alerte-titre"></h2><p id="alerte-texte"></p><button class="principal" id="alerte-ok">Compris</button></div></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
