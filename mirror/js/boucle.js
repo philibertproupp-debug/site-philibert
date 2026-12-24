@@ -3,7 +3,7 @@
 export class Boucle {
   constructor(video, moteur) { this.video = video; this.moteur = moteur; this.tourne = false; this.jeton = 0; this.mesures = []; }
 
-  demarrer({ cote, surResultat, surErreur, calme = 100 }) {
+  demarrer({ cote, surResultat, surErreur, vite = false }) {
     this.arreter(); const j = this.jeton; this.tourne = true; this.mesures = [];
     let occupe = false, prochain = 0, repos = 0;
     const image = async (t) => {
@@ -17,8 +17,9 @@ export class Boucle {
         const fin = performance.now(), charge = fin - debut;
         repos = r.det.length ? 0 : repos + 1;
         // 24 analyses/s au plus quand une carte est là, 10/s au repos, et toujours un temps de respiration
-        const periode = repos > 12 ? calme : 41;
-        prochain = t + Math.max(periode, charge * 1.25) - 4;
+        // mode vite (le tour, quelques secondes) : chaque image compte, on enchaîne sans pause
+        const periode = vite ? 0 : repos > 12 ? 100 : 41;
+        prochain = t + Math.max(periode, charge * (vite ? 1 : 1.25)) - 4;
         this.mesures.push({ t: fin, charge, moteur: r.msMoteur }); if (this.mesures.length > 60) this.mesures.shift();
         surResultat(r, debut);
       } catch (e) { if (j === this.jeton) { this.arreter(); surErreur(e); } }

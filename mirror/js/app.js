@@ -36,7 +36,7 @@ function arreter() { boucle.arreter(); camera.fermer(); $('video').classList.rem
 async function lancer(surResultat) {
   decision.options.sensibilite = reglages.sensibilite; decision.vider();
   try {
-    const ouverte = await camera.ouvrir({ face: reglages.face, objectif: reglages.objectif, large: large() });
+    const ouverte = await camera.ouvrir({ face: reglages.face, objectif: reglages.objectif, large: large(), cadence: 60 });
     if (!ouverte) return false;
     $('video').classList.toggle('miroir', camera.miroir);
     boucle.demarrer({ cote, surResultat, surErreur: (e) => { accueil(); alerter('La lecture s’est arrêtée', e.message); } });
@@ -106,8 +106,8 @@ async function armer() {
   decision.options.plusieurs = false; decision.options.sensibilite = reglages.sensibilite; decision.vider();
   try {
     await moteur.charger();
-    if (tour !== ce || !await camera.ouvrir({ face: reglages.face, objectif: reglages.objectif, large: large() }) || tour !== ce) { if (tour === ce) desarmer(); return; }
-    boucle.demarrer({ cote, calme: 55, surErreur: () => { desarmer(); Notes.avertir('Interrompu'); }, surResultat: (r) => {
+    if (tour !== ce || !await camera.ouvrir({ face: reglages.face, objectif: reglages.objectif, large: large(), cadence: 60 }) || tour !== ce) { if (tour === ce) desarmer(); return; }
+    boucle.demarrer({ cote, vite: true, surErreur: () => { desarmer(); Notes.avertir('Interrompu'); }, surResultat: (r) => {
       if (tour !== ce) return; if (!ce.voit) { ce.voit = true; Notes.rafraichirDate(); }
       for (const e of decision.image(r.det, performance.now())) {
         if (e.type !== 'validee' || ce.lues.includes(e.carte) || tour !== ce) continue;
